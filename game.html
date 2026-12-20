@@ -10,7 +10,7 @@
     // The permanent launcher supplies the current release before this executes.
     const release = document.documentElement.dataset.release || "direct-preview";
     window.gameAssetUrl = path => {
-      const url = new URL(path, document.baseURI);
+      const url = new URL(path, new URL("runtime/c12d463194063da2c6c4/", document.baseURI));
       url.searchParams.set("v", release);
       return url.href;
     };
@@ -31,7 +31,7 @@
     <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
       <p>Loading game...</p>
     </div>
-    <div id="backdrop" class="backdrop"></div>
+    <img id="backdrop" class="backdrop" data-home-src="assets/images/start-bg.webp" alt="" aria-hidden="true">
     <div class="vignette"></div>
     <div id="sparkles" class="sparkles" aria-hidden="true"></div>
     <div id="ambientParticles" class="ambient-particles" aria-hidden="true"></div>

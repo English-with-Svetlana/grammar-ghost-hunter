@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b24">
+  <title>Grammar Ghost Hunter</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; background: #080b24; color: white; font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+    body { display: grid; place-items: center; }
+    #status { text-align: center; padding: 1rem; }
+    p { font-size: clamp(1.1rem, 2.5vw, 1.5rem); font-weight: 900; letter-spacing: .08em; text-shadow: 0 0 16px #4bbdff; }
+    button { padding: .65rem 1.2rem; border: 1px solid #62f5ff; border-radius: 999px; background: #192b69; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="status" role="status"><p id="loadingText">Loading game...</p><button id="retry" hidden>TRY AGAIN</button></div>
+  <script>
+    // Keep this launcher stable: future game changes belong in game.html/assets.
+    const retry = document.getElementById("retry");
+    async function request(url, options, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.text();
+      } finally { clearTimeout(timer); }
+    }
+    async function loadRelease() {
+      retry.hidden = true;
+      document.getElementById("loadingText").textContent = "Loading game...";
+      let release = `fallback-${Date.now()}`;
+      const storageKey = `grammarGhostRelease:${location.pathname}`;
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved && /^[A-Za-z0-9._-]{1,100}$/.test(saved)) release = saved;
+      } catch (_) {}
+      try {
+        const manifestUrl = new URL("release.json", document.baseURI);
+        manifestUrl.searchParams.set("check", `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+        const manifest = JSON.parse(await request(manifestUrl.href, { cache: "no-store" }, 5000));
+        if (typeof manifest.release !== "string" || !/^[A-Za-z0-9._-]{1,100}$/.test(manifest.release)) throw new Error("Invalid release ID");
+        release = manifest.release;
+        try { localStorage.setItem(storageKey, release); } catch (_) {}
+      } catch (error) { console.warn("Release check unavailable; using fallback.", error); }
+      try {
+        const gameUrl = new URL("game.html", document.baseURI);
+        gameUrl.searchParams.set("v", release);
+        let html;
+        try { html = await request(gameUrl.href, {}, 15000); }
+        catch (_) {
+          release = `fallback-${Date.now()}`;
+          gameUrl.searchParams.set("v", release);
+          html = await request(gameUrl.href, { cache: "no-store" }, 15000);
+        }
+        if (!html.includes('<html lang="en">')) throw new Error("Invalid game page");
+        html = html.replace('<html lang="en">', `<html lang="en" data-release="${release}">`);
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (error) {
+        console.error("Game could not load.", error);
+        document.getElementById("loadingText").textContent = "Game could not load. Please try again.";
+        retry.hidden = false;
+      }
+    }
+    retry.addEventListener("click", loadRelease);
+    loadRelease();
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "current": {
+    "release": "2026-12-20.1",
+    "entry": "runtime/c12d463194063da2c6c4/game.html",
+    "sourceCommit": null,
+    "legacy": false,
+    "retiredAt": null,
+    "retainDaysAfterRetirement": 30
+  },
+  "retained": [
+    {
+      "release": "2026-10-04.3",
+      "entry": "runtime/6ae4ad2d3d266eb2abb2/game.html",
+      "sourceCommit": "cef2167b10ba46cf8f54da80d754f98a740d4451",
+      "legacy": true,
+      "retiredAt": null,
+      "retainDaysAfterRetirement": 30
+    },
+    {
+      "release": "2026-10-04.2",
+      "entry": "runtime/b2d344826d79ac4a54a0/game.html",
+      "sourceCommit": "3c91c1a7359852ff8ac99d3c30f7025ce73ca6cc",
+      "legacy": true,
+      "retiredAt": null,
+      "retainDaysAfterRetirement": 30
+    },
+    {
+      "release": "2026-10-04.1",
+      "entry": "runtime/63b53670a29b0ea16774/game.html",
+      "sourceCommit": "2a24a35693eda9bd10ac798bcdb2e03b63001ede",
+      "legacy": true,
+      "retiredAt": null,
+      "retainDaysAfterRetirement": 30
+    }
+  ],
+  "obsoleteAssetCapBytes": 209715200,
+  "policy": "No automatic deletion. Set retirement time when actually deployed; retain >=30 days. Report cap conflicts; never delete required dependencies."
+}
